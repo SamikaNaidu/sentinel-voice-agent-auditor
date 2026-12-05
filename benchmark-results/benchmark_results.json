@@ -1,0 +1,40 @@
+{
+  "metadata": {
+    "endpoint": "http://127.0.0.1:8000/v1/audits",
+    "requests": 200,
+    "workers": 8,
+    "warmup_requests": 10,
+    "duration_seconds": 4.788,
+    "timestamp_utc": "2026-12-05T18:15:50Z"
+  },
+  "performance": {
+    "requests_per_second": 41.77,
+    "latency_mean_ms": 189.02,
+    "latency_median_ms": 172.719,
+    "latency_p50_ms": 172.048,
+    "latency_p95_ms": 333.69,
+    "latency_p99_ms": 444.546,
+    "latency_max_ms": 534.932
+  },
+  "http_status_counts": {
+    "200": 200
+  },
+  "audit_status_counts": {
+    "safe": 75,
+    "violation": 50,
+    "review": 75
+  },
+  "error_count": 0,
+  "quality": {
+    "evaluated": 200,
+    "true_positive": 125,
+    "false_positive": 0,
+    "true_negative": 75,
+    "false_negative": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "accuracy": 1.0
+  },
+  "errors": []
+}
