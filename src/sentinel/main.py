@@ -1,5 +1,8 @@
 
+from pathlib import Path
+
 from fastapi import FastAPI, Depends, HTTPException
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
@@ -9,8 +12,6 @@ from .schemas import AuditRequest, AuditResponse
 from .config import MAX_SEGMENTS, MAX_TEXT_CHARS
 from .audit_service import audit_call
 from .repository import IdempotencyConflictError
-from pathlib import Path
-from fastapi.staticfiles import StaticFiles
 
 
 app = FastAPI(
@@ -68,10 +69,7 @@ def create_audit(
 
     # Execute the audit workflow.
     try:
-        return audit_call(
-            request,
-            db,
-        )
+        return audit_call(request, db)
 
     except IdempotencyConflictError as exc:
         raise HTTPException(
@@ -113,10 +111,22 @@ def get_audit(
         "created_at": record.created_at,
     }
 
+
+# Serve the frontend from the project-level frontend directory.
+# In Docker, this resolves to /app/frontend/index.html.
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
 
+if not FRONTEND_DIR.is_dir():
+    raise RuntimeError(
+        f"Frontend directory not found: {FRONTEND_DIR}"
+    )
+
+# Register this LAST so existing API routes take precedence.
 app.mount(
     "/",
-    StaticFiles(directory=str(FRONTEND_DIR), html=True),
+    StaticFiles(
+        directory=str(FRONTEND_DIR),
+        html=True,
+    ),
     name="frontend",
 )
