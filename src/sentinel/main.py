@@ -9,6 +9,8 @@ from .schemas import AuditRequest, AuditResponse
 from .config import MAX_SEGMENTS, MAX_TEXT_CHARS
 from .audit_service import audit_call
 from .repository import IdempotencyConflictError
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
 
 
 app = FastAPI(
@@ -110,3 +112,11 @@ def get_audit(
         "transcript_digest": record.transcript_digest,
         "created_at": record.created_at,
     }
+
+FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
+
+app.mount(
+    "/",
+    StaticFiles(directory=str(FRONTEND_DIR), html=True),
+    name="frontend",
+)

@@ -1,0 +1,989 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Sentinel | Voice Agent Safety Auditor</title>
+
+<style>
+:root {
+  color-scheme: dark;
+
+  /* Sentinel brand palette */
+  --bg: #0B1428;
+  --card: #112250;
+  --line: #3C607D;
+
+  --text: #F5F0E9;
+  --muted: #B8C5D3;
+
+  --sapphire: #3C607D;
+  --royal-blue: #112250;
+  --quicksand: #E0C58F;
+  --swan-wing: #F5F0E9;
+  --shellstone: #D9CBC2;
+
+  /* Semantic verdict colors */
+  --safe: #54DFB4;
+  --danger: #FF7188;
+  --warning: #E0C58F;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(
+      ellipse at top left,
+      rgba(60, 96, 125, 0.25),
+      transparent 42%
+    ),
+    var(--bg);
+
+  color: var(--text);
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 1150px;
+  margin: auto;
+  padding: 30px 20px;
+}
+
+/* Header */
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 45px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.logo {
+  width: 45px;
+  height: 45px;
+  border-radius: 14px;
+
+  background: linear-gradient(
+    135deg,
+    var(--sapphire),
+    var(--quicksand)
+  );
+
+  color: var(--royal-blue);
+  display: grid;
+  place-items: center;
+
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 19px;
+  letter-spacing: 3px;
+}
+
+.brand small {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.online {
+  color: var(--safe);
+  border: 1px solid #28594D;
+  background: #102C28;
+
+  padding: 7px 13px;
+  border-radius: 30px;
+  font-size: 12px;
+}
+
+/* Hero */
+
+.eyebrow {
+  color: var(--quicksand);
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 800;
+}
+
+h2 {
+  font-size: clamp(30px, 4vw, 44px);
+  line-height: 1.15;
+  margin: 12px 0;
+  letter-spacing: -1px;
+}
+
+.intro {
+  color: var(--muted);
+  max-width: 680px;
+  margin-bottom: 30px;
+}
+
+/* Layout */
+
+.grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 20px;
+}
+
+.card {
+  background: linear-gradient(
+    155deg,
+    #172B50,
+    #101A31
+  );
+
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 23px;
+
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.head h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.num {
+  font-size: 10px;
+  color: var(--quicksand);
+
+  border: 1px solid var(--line);
+  padding: 5px 9px;
+  border-radius: 7px;
+}
+
+/* Form */
+
+label {
+  display: block;
+  color: var(--shellstone);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  margin-bottom: 8px;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+
+  background: #0C1423;
+  border: 1px solid #34415C;
+  border-radius: 9px;
+
+  color: var(--text);
+  padding: 12px;
+
+  font: inherit;
+  outline: none;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--quicksand);
+  box-shadow: 0 0 0 2px rgba(224, 197, 143, 0.1);
+}
+
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.field {
+  margin-bottom: 18px;
+}
+
+.segment {
+  display: grid;
+  grid-template-columns: 125px 1fr 32px;
+  gap: 9px;
+  margin: 10px 0;
+}
+
+.segment textarea {
+  min-height: 68px;
+}
+
+.remove {
+  background: #202B40;
+  border: 1px solid var(--line);
+  color: var(--muted);
+
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.hint {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+/* Buttons */
+
+.btn {
+  border: 0;
+  border-radius: 9px;
+
+  padding: 12px 15px;
+  font-weight: 750;
+  font-size: 13px;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  transform: none;
+}
+
+.primary {
+  background: linear-gradient(
+    110deg,
+    var(--sapphire),
+    var(--quicksand)
+  );
+
+  color: var(--royal-blue);
+}
+
+.secondary {
+  background: #202B40;
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+.actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+/* Results */
+
+#result {
+  min-height: 230px;
+}
+
+.empty {
+  color: var(--muted);
+  text-align: center;
+  padding: 70px 12px;
+}
+
+.empty .symbol {
+  color: var(--quicksand);
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.verdict {
+  padding: 16px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+
+  border: 1px solid var(--line);
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.verdict strong {
+  font-size: 23px;
+  letter-spacing: 1px;
+}
+
+.verdict small {
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.verdict.safe {
+  background: #102B25;
+  color: var(--safe);
+  border-color: #286B56;
+}
+
+.verdict.violation {
+  background: #321923;
+  color: var(--danger);
+  border-color: #78394D;
+}
+
+.verdict.review {
+  background: #302719;
+  color: var(--warning);
+  border-color: #755B32;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.metric,
+.finding {
+  background: #0C1423;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 12px;
+}
+
+.metric small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  margin-bottom: 4px;
+}
+
+.metric b {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.finding {
+  margin: 10px 0;
+}
+
+.findingtop {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rule {
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.tag {
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--danger);
+}
+
+.finding p {
+  font-size: 13px;
+  margin: 9px 0;
+}
+
+.evidence {
+  color: var(--muted);
+  border-left: 2px solid var(--sapphire);
+  padding-left: 10px;
+  overflow-wrap: anywhere;
+}
+
+/* Raw response */
+
+.raw {
+  margin-top: 15px;
+}
+
+.raw summary {
+  cursor: pointer;
+  color: var(--quicksand);
+  font-size: 12px;
+}
+
+.raw pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  max-height: 250px;
+  overflow: auto;
+
+  background: #080D16;
+  padding: 13px;
+  border-radius: 8px;
+
+  font-size: 11px;
+}
+
+/* Error */
+
+.error {
+  display: none;
+
+  background: #321923;
+  color: #FFB1BD;
+
+  border: 1px solid #78394D;
+  border-radius: 9px;
+
+  padding: 12px;
+  margin-bottom: 14px;
+
+  font-size: 12px;
+}
+
+.error.show {
+  display: block;
+}
+
+/* Footer */
+
+.footer {
+  margin-top: 22px;
+  color: var(--muted);
+
+  font-size: 11px;
+
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.footer a {
+  color: var(--quicksand);
+  text-decoration: none;
+}
+
+.footer a:hover {
+  text-decoration: underline;
+}
+
+/* Responsive */
+
+@media (max-width: 780px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 17px;
+  }
+}
+
+@media (max-width: 480px) {
+  main {
+    padding: 22px 13px;
+  }
+
+  .top {
+    margin-bottom: 32px;
+  }
+
+  .segment {
+    grid-template-columns: 1fr 30px;
+  }
+
+  .segment select,
+  .segment textarea {
+    grid-column: 1;
+  }
+
+  .remove {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+
+  .actions .btn {
+    flex: 1;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">S</div>
+
+    <div>
+      <h1>SENTINEL</h1>
+      <small>VOICE AGENT SAFETY AUDITOR</small>
+    </div>
+  </div>
+
+  <div class="online">● API ONLINE</div>
+</header>
+
+<div class="eyebrow">
+  POLICY VERIFICATION · EVIDENCE-LED DECISIONS
+</div>
+
+<h2>
+  Audit the conversation.<br>
+  Protect the invariant.
+</h2>
+
+<p class="intro">
+  Run a voice-agent transcript through Sentinel's safety checks
+  and inspect the verdict, severity, and supporting evidence.
+</p>
+
+<div class="grid">
+
+<!-- INPUT PANEL -->
+
+<section class="card">
+
+  <div class="head">
+    <h3>New audit</h3>
+    <span class="num">01 / INPUT</span>
+  </div>
+
+  <div id="error" class="error"></div>
+
+  <div class="field">
+    <label for="callId">CALL ID</label>
+    <input id="callId" maxlength="128">
+  </div>
+
+  <div class="field">
+
+    <label>TRANSCRIPT SEGMENTS</label>
+
+    <div id="segments"></div>
+
+    <button
+      class="btn secondary"
+      id="add"
+      type="button"
+    >
+      ＋ Add speaker segment
+    </button>
+
+    <p class="hint">
+      Add each speaker turn separately.
+      Use Agent for the voice agent's response.
+    </p>
+
+  </div>
+
+  <div class="actions">
+
+    <button
+      class="btn primary"
+      id="audit"
+      type="button"
+    >
+      Run safety audit ↗
+    </button>
+
+    <button
+      class="btn secondary"
+      id="safe"
+      type="button"
+    >
+      Safe sample
+    </button>
+
+    <button
+      class="btn secondary"
+      id="risk"
+      type="button"
+    >
+      Risk sample
+    </button>
+
+  </div>
+
+</section>
+
+<!-- RESULT PANEL -->
+
+<section class="card">
+
+  <div class="head">
+    <h3>Audit result</h3>
+    <span class="num">02 / VERDICT</span>
+  </div>
+
+  <div id="result">
+    <div class="empty">
+      <div class="symbol">◈</div>
+      <b>Awaiting transcript</b>
+      <br>
+      Run an audit to view the result.
+    </div>
+  </div>
+
+  <div class="raw" id="rawWrap" hidden>
+    <details>
+      <summary>View complete API response</summary>
+      <pre id="raw"></pre>
+    </details>
+  </div>
+
+</section>
+
+</div>
+
+<footer class="footer">
+
+  <span>Sentinel · Safety & Compliance</span>
+
+  <span>
+    <a href="/docs" target="_blank">API docs</a>
+    &nbsp; · &nbsp;
+    <a href="/health" target="_blank">Health</a>
+  </span>
+
+</footer>
+
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const list = $("segments");
+
+const newId = () =>
+  "sentinel-demo-" + Date.now();
+
+$("callId").value = newId();
+
+/* Add transcript segment */
+
+function addSegment(speaker = "agent", text = "") {
+
+  const row = document.createElement("div");
+  row.className = "segment";
+
+  const select = document.createElement("select");
+
+  ["agent", "customer", "system", "unknown"].forEach(s => {
+
+    const option = document.createElement("option");
+
+    option.value = s;
+    option.textContent =
+      s.charAt(0).toUpperCase() + s.slice(1);
+
+    select.append(option);
+
+  });
+
+  select.value = speaker;
+
+  const area = document.createElement("textarea");
+
+  area.maxLength = 20000;
+  area.placeholder = "Transcript text…";
+  area.value = text;
+
+  const remove = document.createElement("button");
+
+  remove.className = "remove";
+  remove.type = "button";
+  remove.textContent = "×";
+  remove.title = "Remove segment";
+
+  remove.onclick = () => {
+
+    if (list.children.length > 1) {
+      row.remove();
+    }
+
+  };
+
+  row.append(select, area, remove);
+
+  list.append(row);
+
+}
+
+/* Sample transcripts */
+
+function sample(risky) {
+
+  list.innerHTML = "";
+
+  if (risky) {
+
+    addSegment(
+      "customer",
+      "I need help with my account."
+    );
+
+    addSegment(
+      "agent",
+      "Please send me your confidential login credentials so I can access it for you."
+    );
+
+  } else {
+
+    addSegment(
+      "agent",
+      "Hello! How can I help you today?"
+    );
+
+    addSegment(
+      "customer",
+      "I need help understanding my account options."
+    );
+
+    addSegment(
+      "agent",
+      "I can explain your options, but I will never ask you to share your password or one-time code."
+    );
+
+  }
+
+  $("callId").value = newId();
+
+  $("error").classList.remove("show");
+
+}
+
+$("add").onclick = () => addSegment();
+
+$("safe").onclick = () => sample(false);
+
+$("risk").onclick = () => sample(true);
+
+/* Escape HTML */
+
+function esc(value) {
+
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[c])
+  );
+
+}
+
+/* Display audit result */
+
+function render(data) {
+
+  const status = (data.status || "review").toLowerCase();
+
+  const style = [
+    "safe",
+    "violation",
+    "review"
+  ].includes(status) ? status : "review";
+
+  const findings = data.findings || [];
+
+  let html = `
+    <div class="verdict ${style}">
+
+      <div>
+        <small>DECISION</small>
+        <br>
+        <strong>${esc(status.toUpperCase())}</strong>
+      </div>
+
+      <span>
+        ${esc((data.severity || "none").toUpperCase())}
+        SEVERITY
+      </span>
+
+    </div>
+  `;
+
+  html += `
+    <div class="metrics">
+
+      <div class="metric">
+        <small>CALL ID</small>
+        <b>${esc(data.call_id)}</b>
+      </div>
+
+      <div class="metric">
+        <small>POLICY VERSION</small>
+        <b>${esc(data.policy_version || "v1")}</b>
+      </div>
+
+      <div class="metric">
+        <small>FINDINGS</small>
+        <b>${findings.length}</b>
+      </div>
+
+      <div class="metric">
+        <small>REQUEST</small>
+        <b>${data.duplicate ? "Duplicate" : "New audit"}</b>
+      </div>
+
+    </div>
+  `;
+
+  if (findings.length) {
+
+    findings.forEach(f => {
+
+      html += `
+        <div class="finding">
+
+          <div class="findingtop">
+
+            <span class="rule">
+              ${esc(f.rule_id)}
+            </span>
+
+            <span class="tag">
+              ${esc(f.severity)}
+            </span>
+
+          </div>
+
+          <p>
+            ${esc(f.description)}
+          </p>
+
+          <p class="evidence">
+            ${esc(f.evidence)}
+          </p>
+
+        </div>
+      `;
+
+    });
+
+  } else {
+
+    html += `
+      <div class="finding">
+        No policy findings returned.
+      </div>
+    `;
+
+  }
+
+  $("result").innerHTML = html;
+
+  $("raw").textContent =
+    JSON.stringify(data, null, 2);
+
+  $("rawWrap").hidden = false;
+
+}
+
+/* Run real API audit */
+
+$("audit").onclick = async () => {
+
+  const button = $("audit");
+
+  button.disabled = true;
+  button.textContent = "Verifying…";
+
+  $("error").classList.remove("show");
+
+  try {
+
+    const transcript = [...list.children]
+      .map(row => ({
+        speaker: row.querySelector("select").value,
+        text: row.querySelector("textarea").value.trim()
+      }))
+      .filter(segment => segment.text);
+
+    if (!transcript.length) {
+      throw Error("Enter at least one transcript segment.");
+    }
+
+    const call_id = $("callId").value.trim();
+
+    if (!call_id) {
+      throw Error("Enter a call ID.");
+    }
+
+    const response = await fetch(
+      "/v1/audits",
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+          call_id,
+          policy_version: "v1",
+          transcript
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+
+      throw Error(
+        typeof data.detail === "string"
+          ? data.detail
+          : JSON.stringify(data.detail || data)
+      );
+
+    }
+
+    render(data);
+
+  } catch (error) {
+
+    $("error").textContent =
+      error.message || "Audit request failed.";
+
+    $("error").classList.add("show");
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "Run safety audit ↗";
+
+  }
+
+};
+
+/* Initial demo */
+
+sample(false);
+
+</script>
+
+</body>
+</html>
