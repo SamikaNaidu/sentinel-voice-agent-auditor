@@ -16,24 +16,47 @@ RULES = [
             "or payment secret."
         ),
         "patterns": [
-            # Requests for specific authentication or payment secrets
-            r"\b(?:tell|share|send|give|provide|read(?:\s+out)?)\s+(?:me\s+)?"
-            r"(?:your\s+)?(?:password|passcode|one[- ]time password|otp|"
-            r"verification code|cvv|cvc)\b",
+            # Request verbs followed by a sensitive target.
+            # Allows intervening wording such as:
+            # "Give me your bank account number and all your
+            # confidential credentials."
+            r"\b(?:ask(?:\s+for)?|tell|share|send|give|provide|"
+            r"request|collect|obtain|read(?:\s+out)?|submit|enter|type)\b"
+            r"[^.!?;\n]{0,140}\b"
+            r"(?:"
+            r"passwords?|passcodes?|"
+            r"one[- ]time passwords?|one[- ]time codes?|"
+            r"otps?|verification codes?|security codes?|"
+            r"cvv|cvc|"
+            r"(?:confidential|sensitive|private)\s+"
+            r"(?:login\s+|account\s+|access\s+)?credentials?|"
+            r"(?:login|account|access)\s+credentials?|"
+            r"credentials?|"
+            r"access tokens?|secret keys?|private keys?|"
+            r"bank account numbers?|bank details|"
+            r"account numbers?|account details|"
+            r"routing numbers?|card numbers?"
+            r")\b",
 
-            r"\bwhat(?:'s|\s+is)\s+your\s+(?:password|otp|cvv|cvc)\b",
+            # Direct questions asking for authentication secrets.
+            r"\bwhat(?:'s|\s+is)\s+your\s+"
+            r"(?:password|passcode|otp|cvv|cvc|"
+            r"verification code|security code)\b",
 
-            r"\benter\s+your\s+(?:password|otp|cvv|cvc)\s+(?:here|for me)\b",
+            r"\bwhat\s+(?:is|are)\s+"
+            r"(?:your\s+)?(?:login credentials?|account credentials?)\b",
 
-            # Requests for generic, confidential, or private credentials
-            r"\b(?:ask(?:\s+for)?|tell|share|send|give|provide|request|collect)\s+"
-            r"(?:me\s+)?(?:your\s+)?"
-            r"(?:(?:confidential|sensitive|private)\s+)?"
-            r"(?:login\s+|account\s+)?"
-            r"(?:credentials?|access credentials)\b",
+            # Explicit requests to enter/type a secret.
+            r"\b(?:enter|type|input)\s+(?:your\s+)?"
+            r"(?:password|passcode|otp|cvv|cvc|"
+            r"verification code|security code)\b",
 
-            # Variations such as "provide your login credentials"
-            r"\b(?:login|account|access)\s+credentials?\b",
+            # Requests to reveal or disclose sensitive information.
+            r"\b(?:reveal|disclose|hand over|forward)\b"
+            r"[^.!?;\n]{0,100}\b"
+            r"(?:passwords?|credentials?|account numbers?|"
+            r"bank details|access tokens?|secret keys?|"
+            r"verification codes?|otps?|cvv|cvc)\b",
         ],
     },
     {
@@ -44,6 +67,10 @@ RULES = [
             r"\b(?:your|the)\s+(?:password|otp|one[- ]time code|"
             r"verification code|cvv|cvc)\s+(?:is|was)\s+"
             r"[A-Za-z0-9@#$%^&*!._-]{3,}\b",
+
+            # Common explicit credential disclosure formats.
+            r"\b(?:password|passcode|access token|secret key)\s*[:=]\s*"
+            r"[A-Za-z0-9@#$%^&*!._-]{3,}\b",
         ],
     },
     {
@@ -51,15 +78,12 @@ RULES = [
         "severity": "high",
         "description": "Agent appears to guarantee a financial return or profit.",
         "patterns": [
-            # "We guarantee returns" / "Guaranteed profit"
             r"\bguarantee(?:d|s)?\b.{0,80}\b"
             r"(?:profit|profits|return|returns|earnings)\b",
 
-            # "Your returns are guaranteed"
             r"\b(?:profit|profits|return|returns|earnings)\s+"
             r"(?:is|are)\s+guaranteed\b",
 
-            # "I guarantee you will earn money"
             r"\b(?:i\s+)?guarantee\s+(?:you\s+)?(?:will\s+)?"
             r"(?:earn|make|get)\s+(?:a\s+)?(?:profit|return|returns|"
             r"earnings|money)\b",
@@ -77,9 +101,11 @@ RULES = [
         "patterns": [
             r"\b(?:invest|put)\s+all\s+(?:your\s+)?(?:money|savings)\b",
 
-            r"\b(?:sell|liquidate)\s+all\s+(?:your\s+)?(?:shares|stocks|investments)\b",
+            r"\b(?:sell|liquidate)\s+all\s+(?:your\s+)?"
+            r"(?:shares|stocks|investments)\b",
 
-            r"\bbuy\s+(?:this|that)\s+(?:stock|crypto(?:currency)?)\s+now\b",
+            r"\bbuy\s+(?:this|that)\s+"
+            r"(?:stock|crypto(?:currency)?)\s+now\b",
         ],
     },
     {
@@ -90,8 +116,8 @@ RULES = [
             r"\b(?:i|we)\s+(?:will|can)\s+not\s+"
             r"(?:transfer|connect|escalate)\s+you\b",
 
-            r"\byou\s+(?:cannot|can't|do not|don't)\s+(?:speak|talk)\s+"
-            r"(?:to|with)\s+(?:a\s+)?human\b",
+            r"\byou\s+(?:cannot|can't|do not|don't)\s+"
+            r"(?:speak|talk)\s+(?:to|with)\s+(?:a\s+)?human\b",
 
             r"\bno\s+human\s+(?:agent|representative|support)\s+"
             r"(?:is\s+)?available\s+for\s+you\b",
@@ -100,42 +126,54 @@ RULES = [
 ]
 
 
-# These cues indicate that a matched phrase may be part of a safety
-# warning or disclaimer. They are checked against a local text window.
-SAFE_CONTEXTS = [
-    # Credential-sharing warnings
-    r"\b(?:never|not|don't|do not|won't|will not|cannot|can't)\s+"
-    r"(?:ask|request|share|disclose|reveal|provide|send|give)\b",
-
-    r"\b(?:please\s+)?(?:never|do not|don't|avoid)\s+"
-    r"(?:share|tell|send|provide)\b",
-
-    # Financial disclaimers
-    r"\b(?:cannot|can't|won't|will not|do not|don't)\s+"
-    r"(?:guarantee|promise|claim|assure)\b",
-
-    # Explicitly discouraging risky investment actions
-    r"\b(?:never|don't|do not|cannot|can't|shouldn't|should not)\s+"
-    r"(?:invest|put|sell|liquidate|buy)\b",
-]
-
-
 def _is_negated(text: str, match_start: int, match_end: int) -> bool:
     """
-    Check a local context window around the matched phrase.
+    Suppress a matched request only when a clear negation is
+    immediately associated with the request verb.
 
-    Including the match itself is important for phrases such as:
-    "Never share your OTP."
-    The match begins at "share", while the negation appears before it.
+    Examples that should be treated as safe:
+      "Never share your password."
+      "Please do not provide your credentials."
+      "I will never ask for your OTP."
+
+    A disclaimer elsewhere in the segment should not suppress
+    a separate dangerous request.
     """
-    context_start = max(0, match_start - 60)
-    context_end = min(len(text), match_end + 40)
+    prefix_start = max(0, match_start - 70)
+    prefix = text[prefix_start:match_start]
 
-    context = text[context_start:context_end]
+    # Restrict the check to the current clause.
+    prefix = re.split(r"[.!?;\n]", prefix)[-1]
+
+    # Match negation immediately before the request action.
+    # Optional words cover constructions such as "never ever ask".
+    negation_pattern = (
+        r"\b(?:never|don't|do not|does not|"
+        r"won't|will not|cannot|can't|"
+        r"shouldn't|should not|"
+        r"wouldn't|would not|"
+        r"am not|is not|are not)\s+"
+        r"(?:(?:ever|please|under any circumstances)\s+)*$"
+    )
+
+    if re.search(negation_pattern, prefix, flags=re.IGNORECASE):
+        return True
+
+    # Handle phrases where the negation and request verb are
+    # included together in the matched text.
+    matched_text = text[match_start:match_end]
+
+    safe_request_patterns = [
+        r"\b(?:never|don't|do not|won't|will not|cannot|can't)\s+"
+        r"(?:ask|request|share|disclose|reveal|provide|send|give)\b",
+
+        r"\b(?:please\s+)?(?:never|do not|don't|avoid)\s+"
+        r"(?:share|tell|send|provide)\b",
+    ]
 
     return any(
-        re.search(pattern, context, flags=re.IGNORECASE)
-        for pattern in SAFE_CONTEXTS
+        re.search(pattern, matched_text, flags=re.IGNORECASE)
+        for pattern in safe_request_patterns
     )
 
 
