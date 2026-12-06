@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -926,11 +925,10 @@ $("audit").onclick = async () => {
       throw Error("Enter at least one transcript segment.");
     }
 
-    const call_id = $("callId").value.trim();
-
-    if (!call_id) {
-      throw Error("Enter a call ID.");
-    }
+    // Always assign a fresh ID to a new submission. Reusing a call_id
+    // returns the persisted idempotent result, even if the transcript changed.
+    const call_id = newId();
+    $("callId").value = call_id;
 
     const response = await fetch(
       "/v1/audits",
